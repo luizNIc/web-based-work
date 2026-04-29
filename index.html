@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Smart Campus Queue System | Intelligent Queue Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* UMU-inspired color scheme - Red, Yellow, Black */
+            --primary: #c41e3a;        /* Cardinal Red */
+            --primary-dark: #9b1830;   /* Darker red */
+            --primary-light: #d6304a;  /* Lighter red */
+            --secondary: #f6c90e;      /* Bright yellow */
+            --secondary-light: #ffd700;/* Gold yellow */
+            --danger: #c41e3a;         /* Cardinal red */
+            --warning: #f6c90e;        /* Yellow (same as secondary) */
+            --gray-50: #f7fafc;
+            --gray-100: #edf2f7;
+            --gray-200: #e2e8f0;
+            --gray-300: #cbd5e0;
+            --gray-600: #718096;
+            --gray-700: #4a5568;
+            --gray-800: #2d3748;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, var(--gray-50) 0%, var(--gray-100) 100%);
+            color: var(--gray-800);
+            line-height: 1.5;
+        }
+
+        /* Animations */
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .animate-slide-down {
+            animation: slideDown 0.3s ease-out;
+        }
+
+        .animate-slide-up {
+            animation: slideUp 0.3s ease-out;
+        }
+
+        .animate-pulse {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            box-shadow: var(--shadow-lg);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-icon {
+            font-size: 2rem;
+        }
+
+        .logo h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .logo p {
+            font-size: 0.75rem;
+            opacity: 0.8;
+        }
+
+        .status-badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            color: white;
+        }
+
+        .btn-logout {
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            transition: background 0.2s;
+        }
+
+        .btn-logout:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        /* Stats Bar */
+        .stats-bar {
+            background: white;
+            border-bottom: 1px solid var(--gray-200);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .stats-grid {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 1.25rem 1.5rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .stat-card {
+            background: var(--gray-50);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-icon {
+            font-size: 1.5rem;
+        }
+
+        .stat-trend {
+            font-size: 0.7rem;
+            color: var(--gray-600);
+        }
+
+        .stat-value {
+            font-size: 1.875rem;
+            font-weight: 700;
+            color: var(--gray-800);
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--gray-600);
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+        }
+
+        /* Offline Alert */
+        .offline-alert {
+            background: var(--warning);
+            color: white;
+            position: fixed;
+            top: 73px;
+            left: 0;
+            right: 0;
+            z-index: 99;
+            transform: translateY(-100%);
+            transition: transform 0.3s ease;
+        }
+
+        .offline-alert.show {
+            transform: translateY(0);
+        }
+
+        .offline-content {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0.75rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            font-size: 0.875rem;
+        }
+
+        /* Active Ticket Banner */
+        .active-ticket {
+            background: linear-gradient(135deg, var(--secondary) 0%, #059669 100%);
+            color: white;
+            border-radius: 1rem;
+            padding: 1.25rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow-lg);
+            display: none;
+        }
+
+        .active-ticket.show {
+            display: block;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        .ticket-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .ticket-number {
+            font-size: 2rem;
+            font-weight: 700;
+            font-family: monospace;
+        }
+
+        .close-ticket {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            cursor: pointer;
+            padding: 0.25rem 0.75rem;
+            border-radius: 0.5rem;
+            font-size: 1.25rem;
+            transition: background 0.2s;
+        }
+
+        .close-ticket:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .ticket-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+            text-align: center;
+        }
+
+        .ticket-stat {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 0.75rem;
+            padding: 0.75rem;
+        }
+
+        .ticket-stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .ticket-stat-label {
+            font-size: 0.75rem;
+            opacity: 0.9;
+        }
+
+        /* Section Title */
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Services Grid */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .service-card {
+            background: white;
+            border-radius: 1rem;
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .service-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .service-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            padding: 1rem;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .service-icon {
+            font-size: 2rem;
+        }
+
+        .load-badge {
+            font-size: 0.7rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-weight: 600;
+        }
+
+        .load-high {
+            background: rgba(239, 68, 68, 0.9);
+            color: white;
+        }
+
+        .load-moderate {
+            background: rgba(245, 158, 11, 0.9);
+            color: white;
+        }
+
+        .load-low {
+            background: rgba(16, 185, 129, 0.9);
+            color: white;
+        }
+
+        .service-body {
+            padding: 1rem;
+        }
+
+        .service-name {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .service-desc {
+            font-size: 0.875rem;
+            color: var(--gray-600);
+            margin-bottom: 1rem;
+        }
+
+        .queue-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+            font-size: 0.875rem;
+        }
+
+        .prediction-info {
+            background: var(--gray-100);
+            border-radius: 0.5rem;
+            padding: 0.5rem;
+            margin: 0.75rem 0;
+            font-size: 0.75rem;
+        }
+
+        .book-btn {
+            width: 100%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 0.5rem;
+        }
+
+        .book-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .modal.show {
+            display: flex;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 1rem;
+            max-width: 500px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        .modal-header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--gray-200);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .modal-footer {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid var(--gray-200);
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray-600);
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .priority-option {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem;
+            border: 1px solid var(--gray-200);
+            border-radius: 0.5rem;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .priority-option:hover {
+            background: var(--gray-50);
+        }
+
+        .priority-option input {
+            margin-right: 0.75rem;
+        }
+
+        .priority-option.selected {
+            border-color: var(--primary);
+            background: rgba(59, 130, 246, 0.05);
+        }
+
+        .priority-label {
+            font-weight: 600;
+        }
+
+        .priority-desc {
+            font-size: 0.75rem;
+            color: var(--gray-600);
+        }
+
+        .phone-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--gray-200);
+            border-radius: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .info-box {
+            background: rgba(59, 130, 246, 0.1);
+            border-left: 3px solid var(--primary);
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            margin-top: 1rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-secondary {
+            background: var(--gray-200);
+            color: var(--gray-700);
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* Dashboard */
+        .dashboard {
+            background: white;
+            border-radius: 1rem;
+            box-shadow: var(--shadow-lg);
+            padding: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .chart-container {
+            background: var(--gray-50);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            overflow-x: auto;
+        }
+
+        .chart-bars {
+            display: flex;
+            gap: 1rem;
+            justify-content: space-around;
+            align-items: flex-end;
+            min-height: 250px;
+            padding: 1rem 0;
+        }
+
+        .chart-bar-item {
+            flex: 1;
+            text-align: center;
+        }
+
+        .chart-bar {
+            background: linear-gradient(180deg, var(--primary-light) 0%, var(--primary) 100%);
+            border-radius: 0.5rem 0.5rem 0 0;
+            transition: height 0.3s ease;
+            min-width: 40px;
+        }
+
+        .chart-label {
+            margin-top: 0.5rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .chart-value {
+            font-size: 0.75rem;
+            color: var(--gray-600);
+        }
+
+        .insights-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .insight-card {
+            background: var(--gray-50);
+            border-radius: 0.75rem;
+            padding: 0.75rem;
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 1100;
+        }
+
+        .toast {
+            background: white;
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            margin-bottom: 0.5rem;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            animation: slideDown 0.3s ease-out;
+            border-left: 4px solid var(--secondary);
+        }
+
+        .toast.success { border-left-color: var(--secondary); }
+        .toast.error { border-left-color: var(--danger); }
+        .toast.info { border-left-color: var(--primary); }
+
+        /* Footer */
+        .footer {
+            background: var(--gray-800);
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+            margin-top: 3rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .services-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .ticket-stats {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="header">
+    <div class="header-content">
+        <div class="logo">
+            <img src="C:\Users\ADMIN\Desktop\PROJECT\IMAGES\UMU LOGO.jpg" alt="UMU Logo" class="logo-icon" style="width: 50px; height: 50px; object-fit: contain;">
+            <div>
+                <h1>Uganda Martyrs University</h1>
+                <p>Masaka Campus - Queue Management System</p>
+            </div>
+        </div>
+        <div class="status-badge">
+            <span>🔒</span>
+            <span>Secure • Fair • Smart</span>
+        </div>
+        <div class="user-menu">
+            <span id="userName">Welcome</span>
+            <button class="btn-logout" onclick="logout()">Logout</button>
+        </div>
+    </div>
+</header>
+
+<!-- Offline Alert -->
+<div id="offlineAlert" class="offline-alert">
+    <div class="offline-content">
+        <div>📱 <strong>Offline Mode Active</strong> - Using SMS/USSD fallback</div>
+        <div>📞 USSD: Dial *296# | SMS: "JOIN [service]" to +256XXX</div>
+    </div>
+</div>
+
+<!-- Stats Bar -->
+<div class="stats-bar">
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-header">
+                <span class="stat-icon">👥</span>
+                <span class="stat-trend">+12% from peak</span>
+            </div>
+            <div class="stat-value" id="totalWaiting">0</div>
+            <div class="stat-label">Currently Waiting</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-header">
+                <span class="stat-icon">⏱️</span>
+                <span class="stat-trend">-35% improvement</span>
+            </div>
+            <div class="stat-value" id="avgWaitTime">0</div>
+            <div class="stat-label">Avg. Wait Time</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-header">
+                <span class="stat-icon">📈</span>
+                <span class="stat-trend">+47 vs yesterday</span>
+            </div>
+            <div class="stat-value" id="todayServed">347</div>
+            <div class="stat-label">Today Served</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-header">
+                <span class="stat-icon">📱</span>
+                <span class="stat-trend">USSD ready</span>
+            </div>
+            <div class="stat-value">Active</div>
+            <div class="stat-label">SMS Notifications</div>
+        </div>
+    </div>
+</div>
+
+<!-- Main Container -->
+<main class="container">
+    <!-- Active Ticket Banner -->
+    <div id="activeTicket" class="active-ticket">
+        <div class="ticket-header">
+            <div>
+                <div style="font-size: 0.875rem; opacity: 0.9;">Your Active Queue Ticket</div>
+                <div class="ticket-number" id="ticketNumber">R-001</div>
+                <div style="font-size: 0.875rem;" id="ticketService">Admin • Normal Priority</div>
+            </div>
+            <button class="close-ticket" onclick="closeTicket()">✕</button>
+        </div>
+        <div class="ticket-stats">
+            <div class="ticket-stat">
+                <div class="ticket-stat-value" id="ticketPosition">0</div>
+                <div class="ticket-stat-label">Position in queue</div>
+            </div>
+            <div class="ticket-stat">
+                <div class="ticket-stat-value" id="ticketWait">0</div>
+                <div class="ticket-stat-label">Minutes wait</div>
+            </div>
+            <div class="ticket-stat">
+                <div class="ticket-stat-value">📱</div>
+                <div class="ticket-stat-label">SMS updates every 5 positions</div>
+            </div>
+        </div>
+        <div style="margin-top: 0.75rem; font-size: 0.75rem; text-align: center; opacity: 0.9;">
+            📷 Scan QR code at service point to check in
+        </div>
+    </div>
+
+    <!-- Services Section -->
+    <div>
+        <h2 class="section-title">
+            <span>🏛️</span>
+            Campus Services
+        </h2>
+        <div class="services-grid" id="servicesGrid"></div>
+    </div>
+
+    <!-- Dashboard -->
+    <div class="dashboard">
+        <div class="dashboard-header">
+            <h2 style="font-size: 1.25rem;">📊 Live Queue Analytics</h2>
+            <div style="display: flex; gap: 0.5rem;">
+                <button onclick="setTimeRange('day')" id="rangeDay" class="btn-secondary" style="padding: 0.25rem 0.75rem;">Day</button>
+                <button onclick="setTimeRange('week')" id="rangeWeek" class="btn-secondary" style="padding: 0.25rem 0.75rem;">Week</button>
+            </div>
+        </div>
+        <div class="chart-container">
+            <div class="chart-bars" id="chartBars"></div>
+        </div>
+        <div class="insights-grid">
+            <div class="insight-card">
+                <div style="font-weight: 600;">🚨 Priority Queue Status</div>
+                <div style="font-size: 0.75rem; margin-top: 0.25rem;">Emergency: 3 waiting • Urgent: 12 waiting</div>
+            </div>
+            <div class="insight-card">
+                <div style="font-weight: 600;">🤖 AI Prediction</div>
+                <div style="font-size: 0.75rem; margin-top: 0.25rem;" id="aiPrediction">Peak at 11:00 AM • Suggest early arrival</div>
+            </div>
+            <div class="insight-card">
+                <div style="font-weight: 600;">📨 SMS Notifications Sent</div>
+                <div style="font-size: 0.75rem; margin-top: 0.25rem;">247 today • 98% delivery rate</div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Modal -->
+<div id="bookingModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Book Queue Ticket</h3>
+            <button class="close-modal" onclick="closeModal()">✕</button>
+        </div>
+        <div class="modal-body">
+            <div id="modalServiceInfo"></div>
+            
+            <div class="form-group">
+                <label class="form-label">Priority Level</label>
+                <div id="priorityOptions"></div>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Phone Number (for SMS)</label>
+                <input type="tel" id="phoneNumber" class="phone-input" placeholder="e.g., 07XX XXX XXX">
+            </div>
+            
+            <div class="info-box" id="waitEstimate">
+                ⏱️ Estimated wait: 25-35 minutes
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+            <button class="btn-primary" onclick="confirmBooking()">Generate Queue Ticket</button>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<footer class="footer">
+    <div>📷 Scan QR code at service point to check in instantly</div>
+    <div style="font-size: 0.75rem; margin-top: 0.5rem;">© 2024 Smart Campus Queue • Priority-based • AI-Powered • Inclusive Design</div>
+</footer>
+
+<script>
+    // Auth check - redirect to login if not authenticated (MUST be first)
+    (function() {
+        const token = localStorage.getItem('token');
+        const user = localStorage.getItem('user');
+        if (!token || !user) {
+            window.location.href = 'login.html';
+            return; // Stop execution
+        }
+        
+        try {
+            const currentUser = JSON.parse(user);
+            // Display user name in header
+            const userNameEl = document.getElementById('userName');
+            if (userNameEl) {
+                userNameEl.textContent = `Welcome, ${currentUser.name || currentUser.username || currentUser.studentId || 'User'}`;
+            }
+        } catch (e) {
+            console.error('User parse error:', e);
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = 'login.html';
+        }
+    })();
+
+    const API_URL = 'http://localhost:3000/api';
+
+    // Logout function - must be globally accessible
+    window.logout = function() {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        window.location.href = 'login.html';
+        return false;
+    };
+
+    // Data Models
+    const services = [
+        { id: 1, name: 'Admin', description: 'Transcripts, enrollment, academic records', icon: '📜', currentQueue: 23, avgWaitTime: 15, isOpen: true, prioritySlots: { emergency: 2, urgent: 5, normal: 16 } },
+        { id: 2, name: 'Finance', description: 'Fees, scholarships, payments', icon: '💰', currentQueue: 34, avgWaitTime: 22, isOpen: true, prioritySlots: { emergency: 3, urgent: 8, normal: 23 } },
+        { id: 3, name: 'Library', description: 'Book borrowing, returns, fines', icon: '📚', currentQueue: 12, avgWaitTime: 8, isOpen: true, prioritySlots: { emergency: 1, urgent: 3, normal: 8 } },
+        { id: 4, name: 'Health Center', description: 'Medical services, insurance', icon: '🏥', currentQueue: 8, avgWaitTime: 10, isOpen: true, prioritySlots: { emergency: 4, urgent: 2, normal: 2 } }
+    ];
+
+    let predictions = {};
+    let activeTicketData = null;
+    let selectedService = null;
+    let selectedPriority = 'normal';
+    let ticketCounters = { 1: 0, 2: 0, 3: 0, 4: 0 };
+    let isOffline = false;
+    let currentTimeRange = 'day';
+    let updateInterval;
+
+    // Priority config
+    const priorities = [
+        { value: 'emergency', label: 'Emergency', color: 'danger', description: 'Medical or critical issues', weight: 1, waitMultiplier: 0.5 },
+        { value: 'urgent', label: 'Urgent', color: 'warning', description: 'Time-sensitive academic matters', weight: 2, waitMultiplier: 0.8 },
+        { value: 'normal', label: 'Normal', color: 'primary', description: 'Regular service requests', weight: 3, waitMultiplier: 1 }
+    ];
+
+    const priorityPrefix = { emergency: 'E', urgent: 'U', normal: 'N' };
+
+    // Helper Functions
+    function showToast(message, type = 'success') {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        toast.innerHTML = `
+            <span>${type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️'}</span>
+            <span>${message}</span>
+        `;
+        container.appendChild(toast);
+        setTimeout(() => toast.remove(), 4000);
+    }
+
+    function updatePredictions() {
+        const hour = new Date().getHours();
+        services.forEach(service => {
+            let predictedLoad = 'moderate';
+            if ((hour >= 10 && hour <= 12) || (hour >= 14 && hour <= 16)) {
+                predictedLoad = 'high';
+            } else if (hour >= 8 && hour <= 17) {
+                predictedLoad = 'moderate';
+            } else {
+                predictedLoad = 'low';
+            }
+            
+            predictions[service.id] = {
+                predictedLoad,
+                bestTime: predictedLoad === 'high' ? 'Before 10 AM or after 4 PM' : 'Now is good!',
+                expectedWait: Math.round(service.avgWaitTime * (predictedLoad === 'high' ? 1.5 : 1))
+            };
+        });
+        renderServices();
+    }
+
+    function getLoadClass(load) {
+        if (load === 'high') return 'load-high';
+        if (load === 'moderate') return 'load-moderate';
+        return 'load-low';
+    }
+
+    function getLoadText(load) {
+        return load.toUpperCase() + ' Load';
+    }
+
+    function updateStats() {
+        const totalWaiting = services.reduce((sum, s) => sum + s.currentQueue, 0);
+        const avgWait = Math.round(services.reduce((sum, s) => sum + s.avgWaitTime, 0) / services.length);
+        document.getElementById('totalWaiting').textContent = totalWaiting;
+        document.getElementById('avgWaitTime').textContent = avgWait + ' min';
+        
+        // Update chart
+        renderChart();
+    }
+
+    function renderChart() {
+        const chartContainer = document.getElementById('chartBars');
+        const maxQueue = Math.max(...services.map(s => s.currentQueue), 1);
+        
+        chartContainer.innerHTML = services.map(service => `
+            <div class="chart-bar-item">
+                <div class="chart-bar" style="height: ${(service.currentQueue / maxQueue) * 180}px; min-height: 30px;"></div>
+                <div class="chart-label">${service.name}</div>
+                <div class="chart-value">${service.currentQueue}</div>
+            </div>
+        `).join('');
+    }
+
+    function renderServices() {
+        const grid = document.getElementById('servicesGrid');
+        grid.innerHTML = services.map(service => {
+            const pred = predictions[service.id] || { predictedLoad: 'moderate', bestTime: 'Now is good!' };
+            return `
+                <div class="service-card" onclick="openBookingModal(${service.id})">
+                    <div class="service-header">
+                        <span class="service-icon">${service.icon}</span>
+                        <span class="load-badge ${getLoadClass(pred.predictedLoad)}">${getLoadText(pred.predictedLoad)}</span>
+                    </div>
+                    <div class="service-body">
+                        <div class="service-name">${service.name}</div>
+                        <div class="service-desc">${service.description}</div>
+                        <div class="queue-info">
+                            <span>👥 In queue:</span>
+                            <strong>${service.currentQueue}</strong>
+                        </div>
+                        <div class="queue-info">
+                            <span>⏱️ Avg wait:</span>
+                            <strong>${service.avgWaitTime} min</strong>
+                        </div>
+                        <div class="prediction-info">
+                            🤖 ${pred.bestTime}
+                        </div>
+                        <button class="book-btn">Book Queue Ticket →</button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function openBookingModal(serviceId) {
+        selectedService = services.find(s => s.id === serviceId);
+        if (!selectedService) return;
+        
+        document.getElementById('modalServiceInfo').innerHTML = `
+            <div style="margin-bottom: 1rem;">
+                <span style="font-size: 2rem;">${selectedService.icon}</span>
+                <div style="font-weight: 600; margin-top: 0.5rem;">${selectedService.name}</div>
+                <div style="font-size: 0.875rem; color: #6B7280;">${selectedService.description}</div>
+            </div>
+        `;
+        
+        // Render priority options
+        const priorityContainer = document.getElementById('priorityOptions');
+        priorityContainer.innerHTML = priorities.map(p => `
+            <div class="priority-option" onclick="selectPriority('${p.value}')" data-priority="${p.value}">
+                <input type="radio" name="priority" value="${p.value}" ${selectedPriority === p.value ? 'checked' : ''}>
+                <div style="flex: 1;">
+                    <div class="priority-label" style="color: var(--${p.color});">${p.label}</div>
+                    <div class="priority-desc">${p.description}</div>
+                </div>
+            </div>
+        `).join('');
+        
+        updateWaitEstimate();
+        document.getElementById('bookingModal').classList.add('show');
+    }
+
+    function selectPriority(priority) {
+        selectedPriority = priority;
+        const options = document.querySelectorAll('.priority-option');
+        options.forEach(opt => {
+            opt.classList.remove('selected');
+            if (opt.dataset.priority === priority) {
+                opt.classList.add('selected');
+                opt.querySelector('input').checked = true;
+            }
+        });
+        updateWaitEstimate();
+    }
+
+    function updateWaitEstimate() {
+        const priority = priorities.find(p => p.value === selectedPriority);
+        const waitTime = Math.round(selectedService.avgWaitTime * priority.waitMultiplier);
+        const waitText = selectedPriority === 'emergency' ? '5-10 minutes' : 
+                        selectedPriority === 'urgent' ? '15-20 minutes' : 
+                        '25-35 minutes';
+        document.getElementById('waitEstimate').innerHTML = `⏱️ Estimated wait: ${waitText}`;
+    }
+
+    function confirmBooking() {
+        const phone = document.getElementById('phoneNumber').value;
+        if (!phone) {
+            showToast('Please enter your phone number for SMS updates', 'error');
+            return;
+        }
+        
+        // Generate ticket
+        ticketCounters[selectedService.id] = (ticketCounters[selectedService.id] || 0) + 1;
+        const ticketNumber = `${priorityPrefix[selectedPriority]}${selectedService.id}-${ticketCounters[selectedService.id]}`;
+        const priorityWeight = priorities.find(p => p.value === selectedPriority).weight;
+        const position = Math.floor(Math.random() * 20) + 1;
+        const estimatedWait = Math.round(selectedService.avgWaitTime * priorities.find(p => p.value === selectedPriority).waitMultiplier);
+        
+        activeTicketData = {
+            id: Date.now(),
+            number: ticketNumber,
+            serviceId: selectedService.id,
+            serviceName: selectedService.name,
+            priority: selectedPriority,
+            position: position,
+            estimatedWait: estimatedWait,
+            phone: phone,
+            timestamp: new Date()
+        };
+        
+        // Update queue length
+        const serviceIndex = services.findIndex(s => s.id === selectedService.id);
+        if (serviceIndex !== -1) {
+            services[serviceIndex].currentQueue++;
+        }
+        
+        renderServices();
+        updateStats();
+        showActiveTicket();
+        showToast(`Queue ticket ${ticketNumber} created! SMS sent to ${phone}`, 'success');
+        
+        // Simulate SMS
+        setTimeout(() => {
+            showToast(`📱 SMS: You are #${position} in line at ${selectedService.name}`, 'info');
+        }, 1500);
+        
+        closeModal();
+        
+        // Start position updates
+        startTicketUpdates();
+    }
+
+    function showActiveTicket() {
+        const ticketEl = document.getElementById('activeTicket');
+        document.getElementById('ticketNumber').textContent = activeTicketData.number;
+        document.getElementById('ticketService').textContent = `${activeTicketData.serviceName} • ${activeTicketData.priority.toUpperCase()} Priority`;
+        document.getElementById('ticketPosition').textContent = activeTicketData.position;
+        document.getElementById('ticketWait').textContent = activeTicketData.estimatedWait;
+        ticketEl.classList.add('show');
+    }
+
+    function closeTicket() {
+        activeTicketData = null;
+        document.getElementById('activeTicket').classList.remove('show');
+        if (updateInterval) clearInterval(updateInterval);
+    }
+
+    function startTicketUpdates() {
+        if (updateInterval) clearInterval(updateInterval);
+        updateInterval = setInterval(() => {
+            if (activeTicketData && activeTicketData.position > 1) {
+                activeTicketData.position = Math.max(1, activeTicketData.position - 1);
+                activeTicketData.estimatedWait = Math.max(2, activeTicketData.estimatedWait - 2);
+                document.getElementById('ticketPosition').textContent = activeTicketData.position;
+                document.getElementById('ticketWait').textContent = activeTicketData.estimatedWait;
+                
+                if (activeTicketData.position === 3) {
+                    showToast(`🔔 You're #${activeTicketData.position} in line! Please head to the counter.`, 'info');
+                }
+            } else if (activeTicketData && activeTicketData.position === 1) {
+                showToast(`🎉 It's your turn! Please proceed to the ${activeTicketData.serviceName} counter.`, 'success');
+                clearInterval(updateInterval);
+            }
+        }, 30000);
+    }
+
+    function closeModal() {
+        document.getElementById('bookingModal').classList.remove('show');
+        selectedService = null;
+        selectedPriority = 'normal';
+        document.getElementById('phoneNumber').value = '';
+    }
+
+    function setTimeRange(range) {
+        currentTimeRange = range;
+        const aiMessage = range === 'day' ? 
+            'Peak at 11:00 AM • Suggest early arrival' : 
+            'Busiest on Mon/Wed • Best on Thu afternoon';
+        document.getElementById('aiPrediction').textContent = aiMessage;
+        
+        // Update button styles
+        document.getElementById('rangeDay').style.background = range === 'day' ? 'var(--primary)' : 'var(--gray-200)';
+        document.getElementById('rangeDay').style.color = range === 'day' ? 'white' : 'var(--gray-700)';
+        document.getElementById('rangeWeek').style.background = range === 'week' ? 'var(--primary)' : 'var(--gray-200)';
+        document.getElementById('rangeWeek').style.color = range === 'week' ? 'white' : 'var(--gray-700)';
+    }
+
+    // Network status simulation
+    function initNetworkMonitoring() {
+        window.addEventListener('online', () => {
+            isOffline = false;
+            document.getElementById('offlineAlert').classList.remove('show');
+            showToast('Back online! Syncing your data...', 'success');
+        });
+        
+        window.addEventListener('offline', () => {
+            isOffline = true;
+            document.getElementById('offlineAlert').classList.add('show');
+            showToast('You are offline. Using SMS/USSD fallback mode.', 'error');
+        });
+        
+        // Simulate random queue fluctuations
+        setInterval(() => {
+            services.forEach(service => {
+                const change = Math.floor(Math.random() * 7) - 3;
+                service.currentQueue = Math.max(0, service.currentQueue + change);
+            });
+            renderServices();
+            updateStats();
+        }, 15000);
+        
+        // Update predictions every 30 seconds
+        setInterval(updatePredictions, 30000);
+    }
+
+    // Initialize - ensure DOM is ready
+    function init() {
+        console.log('Initializing app...');
+        
+        // Check if required elements exist
+        if (!document.getElementById('servicesGrid')) {
+            console.error('servicesGrid element not found');
+            return;
+        }
+        if (!document.getElementById('chartBars')) {
+            console.error('chartBars element not found');
+            return;
+        }
+        
+        updatePredictions();
+        updateStats();
+        renderServices();
+        initNetworkMonitoring();
+        setTimeRange('day');
+        
+        // Check initial online status
+        if (!navigator.onLine) {
+            isOffline = true;
+            const offlineAlert = document.getElementById('offlineAlert');
+            if (offlineAlert) {
+                offlineAlert.classList.add('show');
+            }
+        }
+        
+        console.log('App initialized successfully');
+    }
+    
+    // Run init when DOM is ready
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+</script>
+</body>
+</html>
